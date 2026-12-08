@@ -3,75 +3,64 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gali Disawar AI</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;background:#101827;color:white;
-font-family:Arial,sans-serif;
-}
-header{
-background:#172943;text-align:center;
-padding:25px 10px;
-border-bottom:2px solid #3b82f6;
-}
-h1{color:#60a5fa;margin:0;font-size:27px}
-main{padding:15px;max-width:600px;margin:auto}
-.card{
-background:#1d2b42;padding:18px;
-border-radius:14px;margin:15px 0;
-}
-h2{color:#60a5fa;font-size:19px}
+body{margin:0;background:#0b1220;color:white;font-family:Arial}
+header{text-align:center;padding:22px;background:#172943}
+h1{color:#60a5fa;margin:0}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#1c2b42;padding:17px;border-radius:14px;margin:14px 0}
+h2{color:#60a5fa;font-size:20px}
 input,select,button{
 width:100%;padding:13px;margin:7px 0;
-border:0;border-radius:8px;font-size:16px;
+border:0;border-radius:8px;font-size:16px
 }
-button{
-background:#2563eb;color:white;
-font-weight:bold;cursor:pointer;
-}
-.result{
-background:#30435d;padding:12px;
-border-radius:8px;margin:8px 0;
-}
-.small{color:#b8c6d9;font-size:13px}
+button{background:#2563eb;color:white;font-weight:bold}
+.result{background:#30435c;padding:12px;border-radius:8px;margin:7px 0}
+.stat{display:flex;justify-content:space-between;gap:8px}
+.note{color:#bdc9dc;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
-
 <header>
 <h1>GALI DISAWAR AI</h1>
-<p>Chart History & Statistical Analysis</p>
+<p>Historical Jodi Analysis System</p>
 </header>
-
 <main>
+
 <div class="card">
-<h2>New Result Entry</h2>
+<h2>New Historical Result</h2>
 <select id="market">
 <option value="Gali">Gali</option>
 <option value="Disawar">Disawar</option>
 </select>
-<input id="date" type="date">
-<input id="jodi" type="text" maxlength="2"
-inputmode="numeric" placeholder="2 digit Jodi">
-<button onclick="addResult()">SAVE RESULT</button>
+<input type="date" id="date">
+<input id="jodi" maxlength="2" inputmode="numeric"
+placeholder="Enter Jodi 00-99">
+<button onclick="save()">SAVE RESULT</button>
 </div>
 
 <div class="card">
-<h2>Chart History</h2>
-<div id="history">Abhi koi record nahi hai.</div>
+<h2>Market Analysis</h2>
+<select id="anMarket">
+<option value="Gali">Gali Analysis</option>
+<option value="Disawar">Disawar Analysis</option>
+</select>
+<button onclick="analyze()">ANALYZE DATA</button>
+<div id="report">Analysis ke liye historical data add karo.</div>
 </div>
 
 <div class="card">
-<h2>Jodi Frequency Analysis</h2>
-<button onclick="analyze()">ANALYZE HISTORY</button>
-<div id="analysis"></div>
+<h2>Complete Chart History</h2>
+<div id="history">No records yet.</div>
+<button onclick="downloadData()">DOWNLOAD BACKUP</button>
 </div>
 
-<p class="small">
-Note: Analysis historical data ki frequency dikhata hai.
-Future results ki guarantee nahi hai.
+<p class="note">
+Important: Analysis historical frequency aur patterns par based hai.
+Top Jodi future result ki guarantee nahi hain. Satta results random ho sakte hain.
 </p>
 </main>
 
@@ -79,29 +68,15 @@ Future results ki guarantee nahi hai.
 let records=[];
 try{
 records=JSON.parse(localStorage.getItem("gdRecords")||"[]");
+if(!Array.isArray(records))records=[];
 }catch(e){records=[];}
 
-function render(){
-const h=document.getElementById("history");
-if(records.length===0){
-h.textContent="Abhi koi record nahi hai.";
-return;
-}
-h.innerHTML="";
-records.slice().reverse().forEach(r=>{
-let div=document.createElement("div");
-div.className="result";
-div.textContent=r.market+" | "+r.date+" | Jodi: "+r.jodi;
-h.appendChild(div);
-});
-}
-
-function addResult(){
+function save(){
 let market=document.getElementById("market").value;
 let date=document.getElementById("date").value;
 let jodi=document.getElementById("jodi").value.trim();
 
-if(!date || !/^[0-9]{2}$/.test(jodi)){
+if(!date||!/^\d{2}$/.test(jodi)){
 alert("Date aur 2 digit Jodi bharo.");
 return;
 }
@@ -109,34 +84,98 @@ records.push({market,date,jodi});
 try{
 localStorage.setItem("gdRecords",JSON.stringify(records));
 }catch(e){
-alert("Phone storage mein jagah check karo.");
+records.pop();
+alert("Storage save nahi ho paya.");
 return;
 }
 document.getElementById("jodi").value="";
 render();
-alert("Record save ho gaya!");
+alert("Historical result save ho gaya!");
+}
+
+function render(){
+let h=document.getElementById("history");
+h.innerHTML="";
+if(!records.length){
+h.textContent="No records yet.";
+return;
+}
+records.slice().reverse().forEach(r=>{
+let d=document.createElement("div");
+d.className="result";
+d.textContent=r.market+" | "+r.date+" | Jodi "+r.jodi;
+h.appendChild(d);
+});
 }
 
 function analyze(){
-let market=document.getElementById("market").value;
-let data=records.filter(r=>r.market===market);
+let market=document.getElementById("anMarket").value;
+let data=records.filter(r=>r.market===market)
+.sort((a,b)=>a.date.localeCompare(b.date));
+
+let report=document.getElementById("report");
+report.innerHTML="";
+
+if(data.length===0){
+report.textContent="Is market ka historical data available nahi hai. Pehle results add karo.";
+return;
+}
+
 let count={};
 data.forEach(r=>{
 count[r.jodi]=(count[r.jodi]||0)+1;
 });
+
 let sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]);
-let output=document.getElementById("analysis");
-output.innerHTML="";
-let total=document.createElement("p");
-total.textContent="Total records: "+data.length;
-output.appendChild(total);
-sorted.forEach(([jodi,num])=>{
-let div=document.createElement("div");
-div.className="result";
-div.textContent="Jodi "+jodi+" — "+num+" baar";
-output.appendChild(div);
+let total=data.length;
+let heading=document.createElement("h3");
+heading.textContent=market+" Historical Report";
+report.appendChild(heading);
+
+let info=document.createElement("p");
+info.textContent="Total records: "+total;
+report.appendChild(info);
+
+let sub=document.createElement("h3");
+sub.textContent="Top 5 Historical Jodis";
+report.appendChild(sub);
+
+sorted.slice(0,5).forEach(([j,n])=>{
+let box=document.createElement("div");
+box.className="result";
+let pct=(n/total*100).toFixed(1);
+box.innerHTML="<div class='stat'><b>Jodi "+j+
+"</b><b>"+n+" times</b></div><small>"+pct+
+"% of recorded results</small>";
+report.appendChild(box);
 });
-if(data.length===0) output.append("Koi historical data nahi hai.");
+
+let recent=document.createElement("h3");
+recent.textContent="Recent 10 Results";
+report.appendChild(recent);
+
+data.slice(-10).reverse().forEach(r=>{
+let box=document.createElement("div");
+box.className="result";
+box.textContent=r.date+" — "+r.jodi;
+report.appendChild(box);
+});
+
+let warning=document.createElement("p");
+warning.className="note";
+warning.textContent="Ye historical frequency hai, upcoming result ki probability ya guarantee nahi. Har draw independent ho sakta hai.";
+report.appendChild(warning);
+}
+
+function downloadData(){
+let blob=new Blob([JSON.stringify(records,null,2)],
+{type:"application/json"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;
+a.download="gali-disawar-history.json";
+a.click();
+URL.revokeObjectURL(url);
 }
 render();
 </script>
