@@ -1,0 +1,92 @@
+index.html
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gali Disawar AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial}
+header{text-align:center;padding:22px;background:#172943}
+h1{color:#60a5fa;margin:0}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:#1d2b42;padding:17px;border-radius:14px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px}
+button{background:#2563eb;color:white;font-weight:bold}
+.result{background:#263a55;padding:12px;border-radius:8px;margin:8px 0}
+.small{color:#b8c6d9;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>GALI DISAWAR AI</h1>
+<p>Chart History & Statistical Analysis</p>
+</header>
+<main>
+<div class="card">
+<h2>New Result Entry</h2>
+<select id="market">
+<option>Gali</option>
+<option>Disawar</option>
+</select>
+<input id="date" type="date">
+<input id="jodi" type="text" maxlength="2"
+placeholder="2 digit Jodi (00-99)">
+<button onclick="addResult()">Save Result</button>
+</div>
+
+<div class="card">
+<h2>Chart History</h2>
+<div id="history">Abhi koi record nahi hai.</div>
+</div>
+
+<div class="card">
+<h2>Jodi Frequency Analysis</h2>
+<button onclick="analyze()">Analyze History</button>
+<div id="analysis"></div>
+</div>
+<p class="small">Note: Analysis sirf historical frequency dikhata hai.
+Future results ki guarantee nahi deta. Satta mein financial risk hota hai.</p>
+</main>
+<script>
+let records=JSON.parse(localStorage.getItem("gdRecords")||"[]");
+
+function render(){
+let h=document.getElementById("history");
+h.innerHTML=records.length?records.slice().reverse().map(r=>
+`<div class="result">${r.market} | ${r.date} | Jodi: <b>${r.jodi}</b></div>`
+).join(""):"Abhi koi record nahi hai.";
+}
+
+function addResult(){
+let market=document.getElementById("market").value;
+let date=document.getElementById("date").value;
+let jodi=document.getElementById("jodi").value.trim();
+if(!date||!/^\d{2}$/.test(jodi)){
+alert("Date aur 2 digit Jodi bharo");
+return;
+}
+records.push({market,date,jodi});
+localStorage.setItem("gdRecords",JSON.stringify(records));
+document.getElementById("jodi").value="";
+render();
+alert("Record save ho gaya!");
+}
+
+function analyze(){
+let market=document.getElementById("market").value;
+let data=records.filter(r=>r.market===market);
+let count={};
+data.forEach(r=>count[r.jodi]=(count[r.jodi]||0)+1);
+let sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]);
+document.getElementById("analysis").innerHTML=
+data.length?`Total records: ${data.length}<br><br>`+
+sorted.map(x=>`<div class="result">Jodi ${x[0]} — ${x[1]} baar</div>`).join("")
+:"Is market ka record nahi hai.";
+}
+render();
+</script>
+</body>
+</html>
